@@ -1,0 +1,3 @@
+[submodule "repos/content"]
+	path = repos/content
+	url = git@github.com:nuxt/content.git
