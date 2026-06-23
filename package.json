@@ -7,10 +7,12 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "typecheck": "tsc -b --pretty false"
   },
   "dependencies": {
     "@nuxt/content": "^3.14.0",
+    "@ox-content/napi": "^2.74.0",
     "better-sqlite3": "^12.11.1",
     "nuxt": "^4.4.8",
     "vue": "^3.5.38",

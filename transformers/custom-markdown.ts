@@ -1,51 +1,29 @@
 import { defineTransformer } from '@nuxt/content'
+import { parse } from '@ox-content/napi'
+import { collectHeadings, findFirstHeadingText, findFirstParagraphText, toContentBody, type OxNode } from './ox-to-content'
 
 export default defineTransformer({
   name: 'custom-markdown',
   extensions: ['.md'],
-  parse(file) {
+  async parse(file) {
+    const result = parse(file.body, { gfm: true })
+    const ast = JSON.parse(result.ast) as OxNode
+    const body = toContentBody(ast)
+    const headings = collectHeadings(body)
+    const title = findFirstHeadingText(body)
+    const description = findFirstParagraphText(body)
+
     return {
       id: file.id,
-      title: 'Custom Markdown Parser PoC',
-      description: 'This document was returned by a custom .md parser without parsing the source file.',
+      title,
+      description,
       body: {
-        type: 'root',
-        children: [
-          {
-            type: 'element',
-            tag: 'h1',
-            props: {
-              id: 'custom-markdown-parser-poc',
-            },
-            children: [
-              {
-                type: 'text',
-                value: 'Custom Markdown Parser PoC',
-              },
-            ],
-          },
-          {
-            type: 'element',
-            tag: 'p',
-            children: [
-              {
-                type: 'text',
-                value: `Source file ${file.id} was ignored and this fixed payload was returned.`,
-              },
-            ],
-          },
-        ],
+        ...body,
         toc: {
           title: '',
           searchDepth: 2,
           depth: 2,
-          links: [
-            {
-              id: 'custom-markdown-parser-poc',
-              depth: 1,
-              text: 'Custom Markdown Parser PoC',
-            },
-          ],
+          links: headings,
         },
       },
     }
